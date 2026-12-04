@@ -1,0 +1,39 @@
+{
+  "config": {
+    "adapter_id": null,
+    "bench_version": "0.1.0",
+    "bootstrap_resamples": 2000,
+    "policies": [
+      "zero-shot-naive",
+      "single-pass-tested",
+      "retry-with-error-feedback",
+      "cross-model-verifier-loop"
+    ],
+    "runs": 5,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "tasks": [
+      "leftmost-search",
+      "csv-quoted-split",
+      "cursor-pagination",
+      "sql-quoting",
+      "retry-backoff",
+      "once-initializer",
+      "lru-cache",
+      "merge-intervals",
+      "semver-compare",
+      "safe-path-join",
+      "token-bucket",
+      "topo-build-order"
+    ],
+    "timeout_s": 5.0
+  },
+  "sha256": {
+    "summary.json": "e14aaeb9728959a0b4bf19d516062f077c85e0be27a8721f64e09b1de24d9096",
+    "summary.md": "2336acbb4200236bd5047fa6fe76ca502509c87dd1b61de7b859b855978976b9",
+    "trajectories.jsonl": "c15e5eacb7ef765ca4b847f79281628cdc91ee8d5b0e1e339d4d623463ad8471"
+  }
+}

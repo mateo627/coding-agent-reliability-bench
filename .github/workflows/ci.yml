@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify task invariants
+        run: python -B -m bench verify-tasks
+
+      - name: Unit, isolation, statistics and reproducibility tests
+        run: python -B -m unittest discover -s tests -v
+
+      - name: Reproduce the reference experiment
+        run: python -B -m bench run --seeds 0,1,2 --runs 5 --out results/latest
+
+      - name: Compare with committed reference hashes
+        shell: python
+        run: |
+          import json, sys
+          ref = json.load(open("results/reference/manifest.json"))["sha256"]
+          new = json.load(open("results/latest/manifest.json"))["sha256"]
+          print(json.dumps({"reference": ref, "latest": new}, indent=2))
+          sys.exit(0 if ref == new else 1)
